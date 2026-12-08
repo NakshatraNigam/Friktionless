@@ -15,6 +15,6 @@ Before sharing, review the descriptions, contact numbers, and project credits fo
 Studio Easter Eggs (mobile tap & laptop keyboard):
 - Director's Viewfinder (`V` key or `Frame` / `REC` clock pill)
 - Color Grade LUT Switcher (`L` key or `LUT` pill: Ink, 16mm, Nocturne, Acid Print)
-- Interactive Clapperboard (`C` key, `Snap slate`, or triple-tap `✳`)
+- Interactive Clapperboard (`C` key, `Snap slate`, or triple-tap the brand mark)
 - Pocket WebAudio Synth on `music.html` (`M` key / `Synth Deck` + keys `1–4`)
 - Credits Starburst (`Konami` code or 5× tap on `© 2026 · Friktionless`)

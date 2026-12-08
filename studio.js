@@ -22,6 +22,11 @@
     'Clean cut, zero wasted frames.'
   ];
 
+  var SPARK_SVG = '<svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 3 L17.3 12.7 L23.5 8.5 L19.3 14.7 L29 16 L19.3 17.3 L23.5 23.5 L17.3 19.3 L16 29 L14.7 19.3 L8.5 23.5 L12.7 17.3 L3 16 L12.7 14.7 L8.5 8.5 L14.7 12.7 Z"/></svg>';
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var REPLAY_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+
   var audioCtx = null;
   var takeNumber = 1;
   var toastTimer = null;
@@ -160,7 +165,7 @@
     for (var i = 0; i < total; i++) {
       var star = document.createElement('span');
       star.className = 'star-burst';
-      star.textContent = '✳';
+      star.innerHTML = SPARK_SVG;
       star.style.left = (x + (Math.random() - 0.5) * 180) + 'px';
       star.style.top = (y + (Math.random() - 0.5) * 80) + 'px';
       star.style.animationDelay = (Math.random() * 0.18) + 's';
@@ -316,22 +321,29 @@
       setInterval(tickClock, 1000);
     }
 
-    // Triple-tap brand star for Clapperboard Slate
-    var brandStar = document.querySelector('.brand-mark');
-    if (brandStar) {
+    // Triple-tap brand emblem for Clapperboard Slate
+    document.querySelectorAll('.brand-mark').forEach(function (brandStar) {
       var clicks = 0;
       var resetTimer = null;
       brandStar.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
         clicks += 1;
         clearTimeout(resetTimer);
-        resetTimer = setTimeout(function () { clicks = 0; }, 900);
         if (clicks >= 3) {
-          e.preventDefault();
           clicks = 0;
           openSlate();
+          return;
         }
+        resetTimer = setTimeout(function () {
+          var count = clicks;
+          clicks = 0;
+          if (count === 1 && file !== 'index.html') {
+            location.href = 'index.html';
+          }
+        }, 340);
       });
-    }
+    });
   }
 
   function initMediaManager() {
@@ -359,17 +371,17 @@
       video.addEventListener('click', togglePlay);
       video.addEventListener('play', function () {
         frame.classList.add('is-playing');
-        button.textContent = 'Ⅱ';
+        button.innerHTML = PAUSE_SVG;
         button.setAttribute('aria-label', 'Pause reel');
       });
       video.addEventListener('pause', function () {
         frame.classList.remove('is-playing');
-        button.textContent = '▶';
+        button.innerHTML = PLAY_SVG;
         button.setAttribute('aria-label', 'Play reel');
       });
       video.addEventListener('ended', function () {
         frame.classList.remove('is-playing');
-        button.textContent = '↻';
+        button.innerHTML = REPLAY_SVG;
         button.setAttribute('aria-label', 'Replay reel');
       });
     });
@@ -406,7 +418,7 @@
     document.querySelectorAll('.reel-follow').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var following = btn.classList.toggle('is-following');
-        btn.textContent = following ? 'Following ✓' : 'Follow';
+        btn.textContent = following ? 'Following' : 'Follow';
       });
     });
   }
@@ -436,7 +448,7 @@
       var deck = document.createElement('div');
       deck.className = 'deck-row';
       deck.innerHTML =
-        '<button class="deck-play" type="button" aria-label="Play track">▶</button>' +
+        '<button class="deck-play" type="button" aria-label="Play track">' + PLAY_SVG + '</button>' +
         '<div class="deck-wave-wrap">' +
         '<div class="deck-bars" aria-hidden="true">' + barsHtml + '</div>' +
         '<input class="deck-scrub" type="range" min="0" max="100" value="0" aria-label="Seek track">' +
@@ -476,19 +488,19 @@
       audio.addEventListener('timeupdate', syncProgress);
       audio.addEventListener('play', function () {
         card.classList.add('is-playing');
-        playBtn.textContent = 'Ⅱ';
+        playBtn.innerHTML = PAUSE_SVG;
         playBtn.setAttribute('aria-label', 'Pause track');
         syncProgress();
       });
       audio.addEventListener('pause', function () {
         card.classList.remove('is-playing');
-        playBtn.textContent = '▶';
+        playBtn.innerHTML = PLAY_SVG;
         playBtn.setAttribute('aria-label', 'Play track');
         bars.forEach(function (b) { b.classList.remove('is-active'); });
       });
       audio.addEventListener('ended', function () {
         card.classList.remove('is-playing');
-        playBtn.textContent = '▶';
+        playBtn.innerHTML = PLAY_SVG;
         bars.forEach(function (b) { b.classList.remove('is-active'); });
       });
 
